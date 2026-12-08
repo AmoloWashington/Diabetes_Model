@@ -29,6 +29,7 @@ from .molecular import dna
 from .physiology import uva_padova
 from .rna.api import router as rna_router
 from .schemas import (
+    GlucometerRequest,
     BetaCellRequest, CgmAnalyzeRequest, ChatRequest, CrisprRequest, DiffusionRequest, FeedbackRequest, DNARequest, GlucoseForecastRequest, IndicesRequest, IVGTTFitRequest, IVGTTRequest,
     MealSimRequest, MembraneRequest, NhanesScreenRequest, RiskRequest,
 )
@@ -214,6 +215,11 @@ async def cgm_analyze(req: CgmAnalyzeRequest) -> dict:
 async def cgm_sample(phenotype: Literal["normal", "insulin_resistant", "type2"] = "type2",
                      days: int = Query(14, ge=1, le=28)) -> dict:
     return await run_in_threadpool(services.cgm_sample, phenotype, days)
+
+
+@app.post("/api/glucometer/analyze")
+async def glucometer_analyze(req: GlucometerRequest) -> dict:
+    return await run_in_threadpool(services.glucometer_analyze, req)
 
 
 @app.post("/api/clinical/indices")
