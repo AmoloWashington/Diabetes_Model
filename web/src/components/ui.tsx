@@ -18,14 +18,14 @@ const variants: Record<Variant, string> = {
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: Variant; size?: "sm" | "md"; loading?: boolean; icon?: ReactNode;
+  variant?: Variant; size?: "sm" | "md" | "lg"; loading?: boolean; icon?: ReactNode;
 }>(({ variant = "secondary", size = "md", loading, icon, className, children, disabled, ...rest }, ref) => (
   <button
     ref={ref}
     disabled={disabled || loading}
     className={cx(
-      "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap",
-      size === "sm" ? "h-8 px-2.5 text-[13px]" : "h-9 px-3.5 text-[13.5px]",
+      "inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap",
+      size === "sm" ? "h-8 px-3 text-[13px]" : size === "lg" ? "h-12 px-5 text-[15px]" : "h-10 px-4 text-[14px]",
       variants[variant], className,
     )}
     {...rest}
@@ -39,14 +39,14 @@ Button.displayName = "Button";
 // ------------------------------------------------------------------ Layout primitives
 
 export function Card({ className, children, padded = true }: { className?: string; children: ReactNode; padded?: boolean }) {
-  return <section className={cx("bg-surface border border-line rounded-xl shadow-card min-w-0", padded && "p-5", className)}>{children}</section>;
+  return <section className={cx("bg-surface border border-line rounded-2xl shadow-card min-w-0", padded && "p-5 sm:p-6", className)}>{children}</section>;
 }
 
 export function CardHeader({ title, subtitle, actions }: { title: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
     <div className="flex items-start justify-between gap-4 mb-4">
       <div className="min-w-0">
-        <h3 className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{title}</h3>
+        <h3 className="text-[16px] font-bold text-ink">{title}</h3>
         {subtitle && <p className="text-[13px] text-muted mt-0.5">{subtitle}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 shrink-0">{actions}</div>}
@@ -56,11 +56,11 @@ export function CardHeader({ title, subtitle, actions }: { title: ReactNode; sub
 
 export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?: string; title: string; description?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-6">
+    <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between mb-8">
       <div className="max-w-3xl min-w-0">
-        {eyebrow && <p className="text-[12px] font-medium uppercase tracking-[0.08em] text-brand-text mb-1.5">{eyebrow}</p>}
-        <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.02em] text-ink">{title}</h1>
-        {description && <p className="text-[14.5px] text-muted mt-2 leading-6">{description}</p>}
+        {eyebrow && <p className="inline-flex items-center rounded-full bg-brand-soft px-2.5 py-0.5 text-[12px] font-semibold text-brand-text mb-3">{eyebrow}</p>}
+        <h1 className="text-[28px] sm:text-[32px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink">{title}</h1>
+        {description && <p className="text-[15px] text-muted mt-2.5 leading-7">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2 flex-wrap">{actions}</div>}
     </header>
@@ -69,12 +69,12 @@ export function PageHeader({ eyebrow, title, description, actions }: { eyebrow?:
 
 // ------------------------------------------------------------------ Form controls
 
-const control = "w-full h-9 rounded-lg border border-line-strong bg-surface px-3 text-[13.5px] text-ink placeholder:text-faint focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--brand-ring)] transition";
+const control = "w-full h-10 rounded-xl border border-line-strong bg-surface px-3 text-[13.5px] text-ink placeholder:text-faint focus:outline-none focus:border-brand focus:ring-3 focus:ring-[var(--brand-ring)] transition";
 
 export function Field({ label, hint, children, className }: { label: ReactNode; hint?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <label className={cx("flex flex-col gap-1.5", className)}>
-      <span className="text-[12.5px] font-medium text-ink-2">{label}</span>
+      <span className="text-[13px] font-semibold text-ink-2">{label}</span>
       {children}
       {hint && <span className="text-[12px] text-faint">{hint}</span>}
     </label>
@@ -113,11 +113,11 @@ export function Segmented<T extends string>({ value, onChange, options }: {
   value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode }[];
 }) {
   return (
-    <div className="inline-flex rounded-lg bg-surface-3 p-0.5 border border-line" role="tablist">
+    <div className="inline-flex flex-wrap rounded-xl bg-surface-3 p-1 border border-line" role="tablist">
       {options.map((o) => (
         <button
           key={o.value} role="tab" aria-selected={value === o.value} onClick={() => onChange(o.value)}
-          className={cx("px-3 h-8 rounded-md text-[13px] font-medium transition-colors",
+          className={cx("px-3.5 h-8 rounded-lg text-[13px] font-semibold transition-colors",
             value === o.value ? "bg-surface text-ink shadow-card" : "text-muted hover:text-ink")}
         >{o.label}</button>
       ))}
@@ -136,15 +136,15 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
     danger: "bg-danger-soft text-danger border-transparent",
     accent: "bg-accent-soft text-accent border-transparent",
   }[tone];
-  return <span className={cx("inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11.5px] font-medium whitespace-nowrap", t, className)}>{children}</span>;
+  return <span className={cx("inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11.5px] font-semibold whitespace-nowrap", t, className)}>{children}</span>;
 }
 
 export function Stat({ label, value, unit, tone, hint }: { label: string; value: ReactNode; unit?: string; tone?: "ok" | "warn" | "danger"; hint?: ReactNode }) {
   const color = tone === "ok" ? "text-ok" : tone === "warn" ? "text-warn" : tone === "danger" ? "text-danger" : "text-ink";
   return (
-    <div className="bg-surface border border-line rounded-xl px-4 py-3.5 shadow-card min-w-0">
+    <div className="bg-surface border border-line rounded-2xl px-4 py-4 shadow-card min-w-0">
       <div className="text-[12px] font-medium text-muted truncate">{label}</div>
-      <div className={cx("num mt-1 text-[22px] leading-7 font-semibold tracking-[-0.02em]", color)}>
+      <div className={cx("num font-display mt-1 text-[24px] leading-8 font-bold tracking-[-0.02em]", color)}>
         {value}{unit && <span className="text-[13px] font-medium text-muted ml-1">{unit}</span>}
       </div>
       {hint && <div className="text-[12px] text-faint mt-0.5">{hint}</div>}
@@ -160,7 +160,7 @@ export function Callout({ tone = "info", title, children, className }: { tone?: 
     ok: { cls: "bg-ok-soft border-transparent text-ink-2", Icon: CheckCircle2, ic: "text-ok" },
   }[tone];
   return (
-    <div className={cx("flex gap-2.5 rounded-lg border px-3.5 py-3 text-[13px] leading-5", map.cls, className)}>
+    <div className={cx("flex gap-3 rounded-xl border px-4 py-3.5 text-[13.5px] leading-[1.45rem]", map.cls, className)}>
       <map.Icon className={cx("size-4 mt-0.5 shrink-0", map.ic)} />
       <div className="min-w-0">{title && <div className="font-semibold text-ink mb-0.5">{title}</div>}{children}</div>
     </div>
@@ -174,7 +174,7 @@ export function Spinner({ label }: { label?: string }) {
 export function Empty({ icon, title, children, action }: { icon?: ReactNode; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center text-center py-12 px-6">
-      {icon && <div className="size-10 rounded-xl bg-surface-3 grid place-items-center text-muted mb-3">{icon}</div>}
+      {icon && <div className="size-12 rounded-2xl bg-brand-soft text-brand-text [&_svg]:size-5 grid place-items-center mb-3">{icon}</div>}
       <div className="font-semibold text-ink">{title}</div>
       {children && <div className="text-[13px] text-muted mt-1 max-w-md">{children}</div>}
       {action && <div className="mt-4">{action}</div>}
@@ -215,7 +215,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {children}
       <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm" role="status" aria-live="polite">
         {items.map((t) => (
-          <div key={t.id} className={cx("rounded-lg border px-4 py-3 text-[13px] shadow-pop bg-surface flex gap-2",
+          <div key={t.id} className={cx("rounded-xl border px-4 py-3 text-[13.5px] shadow-pop bg-surface flex gap-2 no-print",
             t.tone === "error" ? "border-danger/40 text-danger" : "border-line text-ink")}>
             {t.tone === "error" ? <XCircle className="size-4 mt-0.5 shrink-0" /> : <CheckCircle2 className="size-4 mt-0.5 shrink-0 text-ok" />}
             <span>{t.msg}</span>
