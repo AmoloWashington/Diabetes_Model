@@ -227,3 +227,26 @@ class FeedbackRequest(_Strict):
     def _clean(self):
         self.pages = [p.strip()[:60] for p in self.pages if p.strip()]
         return self
+
+
+GlucoseTag = Literal["fasting", "before_meal", "after_meal", "bedtime", "other"]
+
+
+class GlucometerReading(_Strict):
+    time: str = Field(min_length=8, max_length=40, description="ISO date-time, e.g. 2026-12-08T07:30")
+    value: float = Field(gt=0, le=1000)
+    unit: Literal["mg/dl", "mmol/l"] = "mg/dl"
+    tag: GlucoseTag = "other"
+
+
+class LabHba1c(_Strict):
+    date: str = Field(min_length=8, max_length=40)
+    hba1c_pct: float = Field(ge=3, le=20)
+
+
+class GlucometerRequest(_Strict):
+    readings: list[GlucometerReading] = Field(default_factory=list, max_length=20_000)
+    labs: list[LabHba1c] = Field(default_factory=list, max_length=200)
+    target_pct: float = Field(7.0, ge=5.0, le=10.0)
+    as_of: str | None = Field(None, max_length=40)
+    summary_days: int = Field(14, ge=7, le=90)

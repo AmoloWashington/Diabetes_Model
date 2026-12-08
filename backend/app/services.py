@@ -325,3 +325,11 @@ def cgm_sample(phenotype: str, days: int) -> dict:
                      "description": "Synthetic trace from the Dalla Man meal model (3 randomised meals/day, 5-min "
                                     "samples, 5% noise). Demonstration data, not from a person."}
     return out
+
+
+def glucometer_analyze(req) -> dict:
+    from .physiology import glucometer
+    return glucometer.analyze(
+        [r.model_dump() for r in req.readings], [lab.model_dump() for lab in req.labs],
+        target_pct=req.target_pct, as_of=req.as_of, summary_days=req.summary_days,
+    )

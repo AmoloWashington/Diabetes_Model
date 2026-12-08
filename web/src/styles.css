@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
 @import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/plus-jakarta-sans";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -24,6 +25,7 @@
   --brand-soft: #e7f1eb;
   --brand-text: #1b563e;
   --brand-ring: rgb(27 86 62 / 0.28);
+  --brand-grad: linear-gradient(135deg, #154531 0%, #1b563e 55%, #2a6e50 100%);
 
   --accent: #a8690f;
   --accent-soft: #fbf2e2;
@@ -63,6 +65,7 @@
   --brand-soft: rgb(79 163 126 / 0.13);
   --brand-text: #7cc5a1;
   --brand-ring: rgb(79 163 126 / 0.35);
+  --brand-grad: linear-gradient(135deg, #154531 0%, #1b563e 60%, #2a6e50 100%);
 
   --accent: #e0a64a;
   --accent-soft: rgb(224 166 74 / 0.12);
@@ -87,6 +90,7 @@
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --color-canvas: var(--canvas);
@@ -122,7 +126,11 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-canvas text-ink font-sans text-[14px] leading-6;
+    @apply bg-canvas text-ink font-sans text-[14.5px] leading-6;
+  }
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
   }
   ::selection {
     background: var(--brand-soft);
@@ -172,6 +180,17 @@
 .cell-label[data-level="2"] { font-weight: 500; font-size: 11px; border-color: rgb(27 86 62 / 0.45); color: #1b563e; }
 [data-mode="fluorescence"] .cell-label { background: rgb(10 12 18 / 0.78); color: #e8ecf5; border-color: rgb(255 255 255 / 0.18); }
 [data-mode="fluorescence"] .cell-label[data-level="2"] { color: #9fe0bf; }
+
+.bg-brand-grad { background: var(--brand-grad); }
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff !important; color: #000; font-size: 11.5px; }
+  main { padding: 0 !important; }
+  main > div { padding: 0 !important; }
+  .print-page { box-shadow: none !important; border: none !important; padding: 0 !important; max-width: none !important; }
+  @page { size: A4; margin: 14mm; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }

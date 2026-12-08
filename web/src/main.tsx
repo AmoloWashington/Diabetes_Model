@@ -6,6 +6,7 @@ import { Layout } from "./components/Layout";
 import { Spinner, ToastProvider } from "./components/ui";
 import { LangProvider } from "./lib/i18n";
 import { registerPwa } from "./lib/pwa";
+import { ModeProvider } from "./lib/mode";
 import { ThemeProvider } from "./lib/theme";
 import "./styles.css";
 
@@ -22,7 +23,13 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { path: "/", element: page(() => import("./pages/Overview")) },
+      { path: "/", element: page(() => import("./pages/PatientHome")) },
+      { path: "/glucose", element: page(() => import("./pages/Glucose")) },
+      { path: "/glucose/summary", element: page(() => import("./pages/ClinicSummary")) },
+      { path: "/check-risk", element: page(() => import("./pages/CheckRisk")) },
+      { path: "/labs", element: page(() => import("./pages/LabResults")) },
+      { path: "/learn", element: page(() => import("./pages/Learn")) },
+      { path: "/research", element: page(() => import("./pages/Overview")) },
       { path: "/methods", element: page(() => import("./pages/MathPhysics")) },
       { path: "/physiology/meal", element: page(() => import("./pages/MealLab")) },
       { path: "/physiology/beta-cell", element: page(() => import("./pages/BetaCell")) },
@@ -58,11 +65,13 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ThemeProvider>
       <LangProvider>
+      <ModeProvider>
       <QueryClientProvider client={qc}>
         <ToastProvider>
           <RouterProvider router={router} />
         </ToastProvider>
       </QueryClientProvider>
+      </ModeProvider>
       </LangProvider>
     </ThemeProvider>
   </StrictMode>,

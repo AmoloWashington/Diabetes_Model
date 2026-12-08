@@ -1,3 +1,4 @@
+import { PATIENT_EN, PATIENT_SW } from "./i18n-patient";
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 /* Interface translations. English is the source; Swahili is a DRAFT that has not yet been reviewed
@@ -7,6 +8,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 export type Lang = "en" | "sw";
 
 const EN = {
+  ...PATIENT_EN,
   // navigation
   "nav.overview": "Overview",
   "nav.math": "Math & physics",
@@ -153,6 +155,7 @@ const EN = {
 export type Key = keyof typeof EN;
 
 const SW: Partial<Record<Key, string>> = {
+  ...PATIENT_SW,
   "nav.overview": "Muhtasari",
   "nav.math": "Hisabati na fizikia",
   "nav.group.physiology": "Fiziolojia",
@@ -293,7 +296,7 @@ const SW: Partial<Record<Key, string>> = {
 const DICTS: Record<Lang, Partial<Record<Key, string>>> = { en: EN, sw: SW };
 
 /** Routes whose page content is translated; other pages show the "English only" note in Swahili. */
-export const TRANSLATED_ROUTES = ["/physiology/cgm", "/assistant", "/feedback"];
+export const TRANSLATED_ROUTES = ["/", "/glucose", "/glucose/summary", "/check-risk", "/labs", "/learn", "/physiology/cgm", "/assistant", "/feedback"];
 
 const Ctx = createContext<{ lang: Lang; setLang: (l: Lang) => void; t: (k: Key, vars?: Record<string, string | number>) => string }>({
   lang: "en", setLang: () => {}, t: (k) => EN[k],
