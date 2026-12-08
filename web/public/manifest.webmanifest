@@ -8,7 +8,7 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#f6f5f1",
-  "theme_color": "#0b7366",
+  "theme_color": "#1b563e",
   "categories": ["education", "medical", "science"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

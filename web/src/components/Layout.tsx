@@ -68,10 +68,9 @@ const RESEARCH_NAV: { group: Key | null; items: Item[] }[] = [
 function Logo() {
   return (
     <NavLink to="/" className="flex items-center gap-2.5">
-      <div className="size-9 rounded-xl bg-brand-grad grid place-items-center shadow-card">
+      <div className="size-9 rounded-xl bg-brand grid place-items-center shadow-card">
         <svg viewBox="0 0 32 32" className="size-5" aria-hidden="true">
-          <path d="M16 5c-4.5 6-8 10.2-8 14a8 8 0 0 0 16 0c0-3.8-3.5-8-8-14Z" fill="#fff" fillOpacity=".95" />
-          <path d="M12.5 19.5a3.5 3.5 0 0 0 3.5 3.5" stroke="#0b7366" strokeWidth="2" fill="none" strokeLinecap="round" />
+          <path d="M11 6c0 8 10 8 10 10s-10 2-10 10M21 6c0 8-10 8-10 10s10 2 10 10" stroke="#F6F5F1" strokeWidth="2.4" fill="none" strokeLinecap="round" />
         </svg>
       </div>
       <div className="leading-tight">
@@ -94,7 +93,7 @@ function NavItem({ it, onNavigate, big }: { it: Item; onNavigate?: () => void; b
     >
       {({ isActive }) => (
         <>
-          <span className={cx(big && "size-8 rounded-lg grid place-items-center", big && (isActive ? "bg-brand text-white dark:text-[#0a1113]" : "bg-surface-3 text-muted group-hover:text-ink"),
+          <span className={cx(big && "size-8 rounded-lg grid place-items-center", big && (isActive ? "bg-brand text-white dark:text-[#0e1013]" : "bg-surface-3 text-muted group-hover:text-ink"),
             !big && (isActive ? "text-brand-text" : "text-faint group-hover:text-muted"))}>{it.icon}</span>
           <span className="truncate">{t(it.label)}</span>
         </>

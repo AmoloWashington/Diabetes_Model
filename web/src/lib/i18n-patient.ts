@@ -37,6 +37,13 @@ export const PATIENT_EN = {
   "home.flagsWaiting": "{n} thing(s) to discuss with your clinician",
   "home.readingsCount": "{n} readings logged",
   "home.lastReading": "Last reading",
+  "home.cellTitle": "Your sugar, inside the body",
+  "home.cellText": "This is a 3D model of a beta-cell, the cell in the pancreas that makes insulin. The glowing granules are insulin. Higher sugar makes the cell release more of them.",
+  "home.cellLive": "Responding to your last reading: {g}",
+  "home.cellDemo": "Showing a typical after-meal sugar of {g}",
+  "home.cellHint": "Drag to turn it, scroll or pinch to zoom.",
+  "home.cellMore": "Explore the full 3D cell",
+  "home.helixCaption": "The insulin gene, in 3D",
 
   // tags
   "tag.fasting": "Fasting (morning, before food)",
@@ -256,6 +263,13 @@ export const PATIENT_SW: Partial<Record<keyof typeof PATIENT_EN, string>> = {
   "home.flagsWaiting": "Mambo {n} ya kujadili na daktari wako",
   "home.readingsCount": "Vipimo {n} vimeandikwa",
   "home.lastReading": "Kipimo cha mwisho",
+  "home.cellTitle": "Sukari yako, ndani ya mwili",
+  "home.cellText": "Huu ni mfano wa 3D wa seli ya beta, seli ya kongosho inayotengeneza insulini. Chembe zinazong'aa ni insulini. Sukari ikiwa juu, seli hutoa chembe nyingi zaidi.",
+  "home.cellLive": "Inaitikia kipimo chako cha mwisho: {g}",
+  "home.cellDemo": "Inaonyesha sukari ya kawaida baada ya mlo ya {g}",
+  "home.cellHint": "Buruta kuizungusha, sogeza au bana kukuza.",
+  "home.cellMore": "Chunguza seli kamili ya 3D",
+  "home.helixCaption": "Jeni ya insulini, kwa 3D",
 
   "tag.fasting": "Bila kula (asubuhi, kabla ya chakula)",
   "tag.before_meal": "Kabla ya mlo",

@@ -1,11 +1,15 @@
-import { ArrowRight, BookOpenText, ClipboardCheck, Droplet, FileText, Lock, MessageCircleQuestion, Plus, Printer, ShieldCheck, Sparkles } from "lucide-react";
+import { useQuery } from "@tanstack/react-query";
+import { ArrowRight, BookOpenText, ClipboardCheck, Droplet, FileText, Lock, MessageCircleQuestion, Microscope, Plus, Printer, ShieldCheck, Sparkles } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { Cell3D } from "@/components/Cell3D";
 import { EstimateGauge, FlagCard } from "@/components/glucose";
-import { cx, Spinner } from "@/components/ui";
+import { Badge, Card, Spinner } from "@/components/ui";
+import { api } from "@/lib/api";
 import { glucoseLog, prettyDate, showGlucose, toMgdl, useGlucoseLog } from "@/lib/glucoseStore";
 import { useGlucometer } from "@/lib/glucometer";
 import { useI18n, type Key } from "@/lib/i18n";
+import { useHelix } from "@/lib/useHelix";
 
 function Action({ to, icon, title, text, tint }: { to: string; icon: ReactNode; title: Key; text: Key; tint: string }) {
   const { t } = useI18n();
@@ -25,38 +29,58 @@ function YourNumbers() {
   const log = useGlucoseLog();
   const q = useGlucometer(log);
   const last = log.readings.at(-1);
-  if (!log.readings.length) {
-    return (
-      <div className="flex flex-col items-start gap-4">
-        <div className="size-12 rounded-2xl bg-white/15 grid place-items-center"><Droplet className="size-6" /></div>
-        <div>
-          <div className="text-[13px] font-semibold text-white/80 uppercase tracking-[0.08em]">{t("home.estTitle")}</div>
-          <p className="text-[15px] text-white/90 mt-1.5 leading-6 max-w-sm">{t("home.estNone")}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link to="/glucose?add=1" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-white text-[#0b5f55] font-bold text-[14px] hover:bg-white/90 shadow-card">
-            <Plus className="size-4" /> {t("home.addReading")}
-          </Link>
-          <button onClick={() => glucoseLog.loadDemo()} className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl border border-white/30 text-white font-semibold text-[14px] hover:bg-white/10">
-            <Sparkles className="size-4" /> {t("home.tryDemo")}
-          </button>
-        </div>
-      </div>
-    );
-  }
   const r = q.data;
   return (
-    <div className="rounded-2xl bg-surface text-ink p-5 shadow-pop">
+    <Card className="h-full flex flex-col">
       <div className="flex items-center justify-between gap-3 mb-4">
         <div className="text-[12px] font-bold uppercase tracking-[0.08em] text-muted">{t("home.estTitle")}</div>
-        <Link to="/glucose" className="text-[12.5px] font-semibold text-brand-text hover:underline inline-flex items-center gap-1">{t("home.openLog")} <ArrowRight className="size-3.5" /></Link>
+        {log.readings.length > 0 && <Link to="/glucose" className="text-[12.5px] font-semibold text-brand-text hover:underline inline-flex items-center gap-1">{t("home.openLog")} <ArrowRight className="size-3.5" /></Link>}
       </div>
-      {!r ? <Spinner /> : r.estimate ? <EstimateGauge r={r} unit={log.unit} compact /> : (
-        <p className="text-[14px] text-ink-2">{t("home.estNone")}</p>
+      {!log.readings.length ? (
+        <div className="flex-1 flex flex-col items-start justify-center gap-4">
+          <div className="size-12 rounded-2xl bg-brand-soft text-brand-text grid place-items-center"><Droplet className="size-6" /></div>
+          <p className="text-[15px] text-ink-2 leading-6 max-w-sm">{t("home.estNone")}</p>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/glucose?add=1" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-brand text-white dark:text-[#0e1013] font-bold text-[14px] hover:bg-brand-hover shadow-card">
+              <Plus className="size-4" /> {t("home.addReading")}
+            </Link>
+            <button onClick={() => glucoseLog.loadDemo()} className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl border border-line-strong bg-surface font-semibold text-[14px] hover:bg-surface-2">
+              <Sparkles className="size-4 text-accent" /> {t("home.tryDemo")}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <div className="flex-1">{!r ? <Spinner /> : r.estimate ? <EstimateGauge r={r} unit={log.unit} compact /> : <p className="text-[14px] text-ink-2">{t("home.estNone")}</p>}</div>
+          <div className="mt-4 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
+            <span>{t("home.readingsCount", { n: log.readings.length })}</span>
+            {last && <span>{t("home.lastReading")}: <b className="text-ink num">{showGlucose(toMgdl(last.value, last.unit), log.unit)} {log.unit}</b> · {prettyDate(last.time, lang)}</span>}
+          </div>
+        </>
       )}
-      <div className="mt-4 pt-4 border-t border-line flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-muted">
-        <span>{t("home.readingsCount", { n: log.readings.length })}</span>
-        {last && <span>{t("home.lastReading")}: <b className="text-ink num">{showGlucose(toMgdl(last.value, last.unit), log.unit)} {log.unit}</b> · {prettyDate(last.time, lang)}</span>}
+    </Card>
+  );
+}
+
+function LiveCell() {
+  const { t } = useI18n();
+  const log = useGlucoseLog();
+  const last = log.readings.at(-1);
+  const mg = last ? toMgdl(last.value, last.unit) : 160;
+  const label = `${showGlucose(mg, log.unit)} ${log.unit}`;
+  return (
+    <div className="relative rounded-2xl border border-line overflow-hidden shadow-card bg-surface-2 h-[440px]">
+      <Cell3D glucose={mg} className="absolute inset-0" />
+      <div className="pointer-events-none absolute inset-x-0 top-0 p-5 bg-gradient-to-b from-surface/95 via-surface/70 to-transparent">
+        <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-[0.08em] text-brand-text"><Microscope className="size-4" />{t("home.cellTitle")}</div>
+        <p className="text-[13.5px] text-ink-2 mt-1.5 leading-5 max-w-md">{t("home.cellText")}</p>
+      </div>
+      <div className="absolute inset-x-0 bottom-0 p-4 flex flex-wrap items-end justify-between gap-2 bg-gradient-to-t from-surface/95 to-transparent">
+        <div>
+          <Badge tone={last ? "brand" : "neutral"}>{t(last ? "home.cellLive" : "home.cellDemo", { g: label })}</Badge>
+          <div className="text-[11.5px] text-muted mt-1">{t("home.cellHint")}</div>
+        </div>
+        <Link to="/cells/explorer" className="text-[12.5px] font-semibold text-brand-text hover:underline inline-flex items-center gap-1">{t("home.cellMore")} <ArrowRight className="size-3.5" /></Link>
       </div>
     </div>
   );
@@ -67,32 +91,33 @@ export default function PatientHome() {
   const log = useGlucoseLog();
   const q = useGlucometer(log);
   const flags = q.data?.flags ?? [];
+  const demo = useQuery({ queryKey: ["dna-demo"], queryFn: () => api.get<{ sequence: string }>("/api/dna/demo") });
+  const { ref } = useHelix(demo.data?.sequence, { interactive: false, maxBp: 42 });
   return (
     <div>
-      <section className="relative overflow-hidden rounded-[28px] bg-brand-grad text-white px-6 py-8 sm:px-10 sm:py-12 shadow-pop">
-        <svg className="pointer-events-none absolute -right-20 -top-24 size-[420px] opacity-[0.12]" viewBox="0 0 200 200" aria-hidden="true">
-          <circle cx="100" cy="100" r="90" fill="none" stroke="#fff" strokeWidth="1.5" />
-          <circle cx="100" cy="100" r="65" fill="none" stroke="#fff" strokeWidth="1.5" />
-          <circle cx="100" cy="100" r="40" fill="none" stroke="#fff" strokeWidth="1.5" />
-        </svg>
-        <div className="relative grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[12.5px] font-semibold"><ShieldCheck className="size-3.5" />{t("home.badge")}</span>
-            <h1 className="mt-5 text-[32px] sm:text-[42px] leading-[1.1] font-extrabold tracking-[-0.02em]">{t("home.title")}</h1>
-            <p className="mt-4 text-[16px] leading-7 text-white/85 max-w-xl">{t("home.lead")}</p>
-            {log.readings.length > 0 && (
-              <div className="mt-6 flex flex-wrap gap-2">
-                <Link to="/glucose?add=1" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-white text-[#0b5f55] font-bold text-[14px] hover:bg-white/90 shadow-card">
-                  <Plus className="size-4" /> {t("home.addReading")}
-                </Link>
-                <Link to="/glucose/summary" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl border border-white/30 text-white font-semibold text-[14px] hover:bg-white/10">
-                  <Printer className="size-4" /> {t("nav.summary")}
-                </Link>
-              </div>
-            )}
+      <section className="grid lg:grid-cols-[1.1fr_1fr] gap-8 items-center mb-10">
+        <div>
+          <Badge tone="brand"><ShieldCheck className="size-3.5" />{t("home.badge")}</Badge>
+          <h1 className="mt-4 text-[34px] sm:text-[42px] leading-[1.1] font-extrabold tracking-[-0.025em] text-ink">{t("home.title")}</h1>
+          <p className="mt-4 text-[16px] leading-7 text-muted max-w-xl">{t("home.lead")}</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            <Link to="/glucose?add=1" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl bg-brand text-white dark:text-[#0e1013] text-[14px] font-bold hover:bg-brand-hover shadow-card">
+              <Plus className="size-4" /> {t("home.addReading")}
+            </Link>
+            <Link to="/glucose/summary" className="inline-flex items-center gap-1.5 h-11 px-4 rounded-xl border border-line-strong bg-surface text-[14px] font-semibold hover:bg-surface-2">
+              <Printer className="size-4" /> {t("nav.summary")}
+            </Link>
           </div>
-          <YourNumbers />
         </div>
+        <div className="relative rounded-2xl border border-line bg-gradient-to-b from-surface to-surface-2 overflow-hidden shadow-card">
+          <div ref={ref} className="h-[300px] sm:h-[340px]" aria-label="Rotating 3D DNA double helix" />
+          <div className="absolute bottom-3 left-4 right-4 text-[11.5px] text-muted">{t("home.helixCaption")}</div>
+        </div>
+      </section>
+
+      <section className="grid lg:grid-cols-[1fr_1.25fr] gap-5 items-stretch">
+        <YourNumbers />
+        <LiveCell />
       </section>
 
       {flags.length > 0 && (
@@ -122,7 +147,7 @@ export default function PatientHome() {
             <p className="text-[13.5px] text-muted mt-1 leading-[1.4rem]">{t("home.safety")}</p>
           </div>
         </div>
-        <div className={cx("rounded-2xl border border-line bg-surface p-5 flex gap-3.5")}>
+        <div className="rounded-2xl border border-line bg-surface p-5 flex gap-3.5">
           <div className="size-10 rounded-xl bg-surface-3 text-muted grid place-items-center shrink-0"><Lock className="size-5" /></div>
           <p className="text-[13.5px] text-muted leading-[1.4rem] self-center">{t("home.privacy")}</p>
         </div>
