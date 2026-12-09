@@ -8,7 +8,7 @@ import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import { Badge, Callout, PageHeader, cx } from "@/components/ui";
 import { api, type Health } from "@/lib/api";
-import { loadConversations, newId, saveConversations, takePendingQuestion, type ChatMsg, type Conversation } from "@/lib/chatStore";
+import { buildHistory, errorDetail, loadConversations, newId, saveConversations, takePendingQuestion, type ChatMsg, type Conversation } from "@/lib/chatStore";
 import { useI18n } from "@/lib/i18n";
 
 const SUGGESTION_KEYS = ["ai.s1", "ai.s2", "ai.s3", "ai.s4"] as const;
@@ -128,7 +128,7 @@ export default function Assistant() {
       setActiveId(id);
       activeIdRef.current = id;
     }
-    const history = [...priorMessages.filter((m) => !m.error && m.content).map((m) => ({ role: m.role, content: m.content })), { role: "user" as const, content: t }];
+    const history = buildHistory(priorMessages, t);
     update(id, (ms) => [...ms.filter((m) => !(m.role === "assistant" && m.error && !m.content)), { role: "user", content: t, context }, { role: "assistant", content: "", tools: [] }]);
     setInput("");
     streamingRef.current = true;
@@ -139,11 +139,11 @@ export default function Assistant() {
     try {
       const res = await fetch("/api/ai/chat/stream", {
         method: "POST", headers: { "Content-Type": "application/json" }, signal: ctrl.signal,
-        body: JSON.stringify({ messages: history.slice(-40), ...(context ? { context } : {}) }),
+        body: JSON.stringify({ messages: history, ...(context ? { context: { page: context.page.slice(0, 80), summary: context.summary.slice(0, 6000) } } : {}) }),
       });
       if (!res.ok) {
         const d = await res.json().catch(() => null);
-        throw new Error((d && typeof d.detail === "string" && d.detail) || `Request failed (${res.status})`);
+        throw new Error(errorDetail(d, res.status));
       }
       for await (const ev of sse(res)) {
         if (ev.type === "text") patchLast((m) => ({ ...m, content: m.content + ev.text }));
